@@ -1,0 +1,106 @@
+http:
+  routers:
+    pihole:
+      rule: "Host(`pihole.mdcloud.org`)"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: cloudflare
+      service: pihole-service
+
+    awx:
+      rule: "Host(`awx.mdcloud.org`)"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: cloudflare
+      service: awx-service
+
+    grafana:
+      rule: "Host(`grafana.mdcloud.org`)"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: cloudflare
+      service: grafana-service
+
+    omv:
+      rule: "Host(`omv.mdcloud.org`)"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: cloudflare
+      service: omv-service
+
+    prometheus:
+      rule: "Host(`prometheus.mdcloud.org`)"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: cloudflare
+      service: prometheus-service
+
+    jellyfin:
+      rule: "Host(`jellyfin.mdcloud.org`)"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: cloudflare
+      service: jellyfin-service
+
+    openwrt:
+      rule: "Host(`openwrt.mdcloud.org`)"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: cloudflare
+      service: openwrt-service
+
+    qbittorrent:
+      rule: "Host(`torrent.mdcloud.org`)"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: cloudflare
+      service: qbittorrent-service
+
+  services:
+    pihole-service:
+      loadBalancer:
+        servers:
+          - url: http://192.168.1.101
+
+    awx-service:
+      loadBalancer:
+        servers:
+          - url: http://192.168.1.106:32000
+
+    grafana-service:
+      loadBalancer:
+        servers:
+          - url: http://192.168.1.107:3000
+
+    omv-service:
+      loadBalancer:
+        servers:
+          - url: http://192.168.1.100
+
+    prometheus-service:
+      loadBalancer:
+        servers:
+          - url: http://192.168.1.107:9090
+
+    jellyfin-service:
+      loadBalancer:
+        servers:
+          - url: http://192.168.1.102:8096
+
+    openwrt-service:
+      loadBalancer:
+        servers:
+          - url: http://192.168.1.1
+
+    qbittorrent-service:
+      loadBalancer:
+        servers:
+          - url: http://192.168.1.107:8080

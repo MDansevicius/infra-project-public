@@ -1,0 +1,63 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['192.168.1.107:9090']
+        labels:
+          host: 'Prometheus'
+
+  - job_name: 'node_exporter'
+    static_configs:
+      - targets: ['192.168.1.100:9100']
+        labels:
+          host: 'OMV'
+
+      - targets: ['192.168.1.101:9100']
+        labels:
+          host: 'Pi-hole'
+
+      - targets: ['192.168.1.102:9100']
+        labels:
+          host: 'Jellyfin'
+
+     # - targets: ['192.168.1.103:9100']
+     #   labels:
+     #    host: 'Traefik'
+
+      - targets: ['192.168.1.104:9100']
+        labels:
+          host: 'MCserver'
+
+     # - targets: ['192.168.1.105:9100']
+     #   labels:
+     #    host: 'Monitoring'
+
+      - targets: ['192.168.1.106:9100']
+        labels:
+          host: 'awx01controller'
+
+      - targets: ['192.168.1.107:9100']
+        labels:
+          host: 'Docker'
+
+     # - targets: ['192.168.1.109:9100']
+     #   labels:
+     #     host: 'qbittorrent'
+
+      - targets: ['10.0.0.117:9100']
+        labels:
+          host: 'cloudvm'
+
+     # - targets: ['10.0.0.224:9100']
+     #   labels:
+     #    host: 'cloudvm02'
+
+      - targets: ['192.168.1.1:9100']
+        labels:
+          host: 'openwrt'
+      
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']

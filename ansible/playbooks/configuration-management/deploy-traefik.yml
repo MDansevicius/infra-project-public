@@ -1,0 +1,55 @@
+- name: Deploy Traefik reverse proxy
+  hosts: all
+  become: yes
+  vars:
+    stack_name: traefik
+
+  tasks:
+
+    - name: Ensure Traefik directory exists
+      file:
+        path: "/opt/services/{{ stack_name }}"
+        state: directory
+
+    - name: Ensure letsencrypt directory exists
+      file:
+        path: "/opt/services/{{ stack_name }}/letsencrypt"
+        state: directory
+        mode: "0755"
+
+    - name: Stop existing Traefik containers
+      shell: docker-compose down
+      args:
+        chdir: "/opt/services/{{ stack_name }}"
+      ignore_errors: yes
+
+    - name: Copy docker-compose.yml
+      copy:
+        src: "{{ playbook_dir }}/../../../docker/{{ stack_name }}/docker-compose.yml"
+        dest: "/opt/services/{{ stack_name }}/docker-compose.yml"
+
+    - name: Copy traefik.yml (static config)
+      copy:
+        src: "{{ playbook_dir }}/../../../docker/{{ stack_name }}/traefik.yml"
+        dest: "/opt/services/{{ stack_name }}/traefik.yml"
+
+    - name: Copy dynamic.yml (dynamic config)
+      copy:
+        src: "{{ playbook_dir }}/../../../docker/{{ stack_name }}/dynamic.yml"
+        dest: "/opt/services/{{ stack_name }}/dynamic.yml"
+
+    - name: Copy .env (Cloudflare token etc.)
+      copy:
+        src: "{{ playbook_dir }}/../../../docker/{{ stack_name }}/.env"
+        dest: "/opt/services/{{ stack_name }}/.env"
+        mode: "0600"
+      ignore_errors: yes   # Optional if you want AWX to set env vars instead
+
+    - name: Deploy Traefik
+      shell: docker-compose up -d
+      args:
+        chdir: "/opt/services/{{ stack_name }}"
+
+    - name: Notify success
+      debug:
+        msg: "Traefik deployed successfully"

@@ -1,0 +1,6 @@
+# Ensure shell scripts use LF
+*.sh text eol=lf
+
+# Ensure YAML files use LF
+*.yml text eol=lf
+*.yaml text eol=lf

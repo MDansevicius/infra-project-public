@@ -1,0 +1,48 @@
+- name: Deploy monitoring stack
+  hosts: all
+  become: yes
+  vars:
+    stack_name: monitoring-stack
+    prometheus_tag: latest   # You can override this in AWX extra vars
+
+  tasks:
+    - name: Ensure stack directory exists
+      file:
+        path: "/opt/services/{{ stack_name }}"
+        state: directory
+
+    - name: Stop existing monitoring stack containers
+      shell: docker-compose down
+      args:
+        chdir: "/opt/services/{{ stack_name }}"
+      ignore_errors: yes
+
+    - name: Copy docker-compose.yml
+      copy:
+        src: "{{ playbook_dir }}/../../../docker/{{ stack_name }}/docker-compose.yml"
+        dest: "/opt/services/{{ stack_name }}/docker-compose.yml"
+
+    - name: Copy prometheus.yml
+      copy:
+        src: "{{ playbook_dir }}/../../../docker/{{ stack_name }}/prometheus.yml"
+        dest: "/opt/services/{{ stack_name }}/prometheus.yml"
+        mode: "0644"
+
+    - name: Deploy stack
+      shell: docker-compose up -d
+      args:
+        chdir: "/opt/services/{{ stack_name }}"
+
+    - name: Wait for Prometheus health endpoint
+      uri:
+        url: "http://localhost:9090/-/ready"
+        status_code: 200
+        timeout: 5
+      register: health
+      retries: 6
+      delay: 5
+      until: health.status == 200
+
+    - name: Notify deployment success
+      debug:
+        msg: "Monitoring stack {{ stack_name }} deployed successfully"

@@ -1,0 +1,61 @@
+- name: Deploy Cloudflare DDNS
+  hosts: all
+  become: yes
+  vars:
+    stack_name: cloudflare-ddns
+
+  tasks:
+
+    - name: Ensure directory exists
+      file:
+        path: "/opt/services/{{ stack_name }}"
+        state: directory
+
+    - name: Stop existing Cloudflare DDNS containers
+      shell: docker-compose down
+      args:
+        chdir: "/opt/services/{{ stack_name }}"
+      ignore_errors: yes
+
+    - name: Copy docker-compose.yml
+      copy:
+        src: "{{ playbook_dir }}/../../../docker/{{ stack_name }}/docker-compose.yml"
+        dest: "/opt/services/{{ stack_name }}/docker-compose.yml"
+
+    - name: Copy .env file
+      copy:
+        src: "{{ playbook_dir }}/../../../docker/{{ stack_name }}/.env"
+        dest: "/opt/services/{{ stack_name }}/.env"
+        mode: "0600"
+
+    - name: Copy cloudflare.sh
+      copy:
+        src: "{{ playbook_dir }}/../../../docker/{{ stack_name }}/cloudflare.sh"
+        dest: "/opt/services/{{ stack_name }}/cloudflare.sh"
+        mode: "0755"
+
+    - name: Copy entrypoint.sh
+      copy:
+        src: "{{ playbook_dir }}/../../../docker/{{ stack_name }}/entrypoint.sh"
+        dest: "/opt/services/{{ stack_name }}/entrypoint.sh"
+        mode: "0755"
+
+    - name: Copy Dockerfile
+      copy:
+        src: "{{ playbook_dir }}/../../../docker/{{ stack_name }}/Dockerfile"
+        dest: "/opt/services/{{ stack_name }}/Dockerfile"
+        mode: "0644"
+
+    - name: Build container
+      shell: docker-compose build
+      args:
+        chdir: "/opt/services/{{ stack_name }}"
+
+    - name: Deploy container
+      shell: docker-compose up -d
+      args:
+        chdir: "/opt/services/{{ stack_name }}"
+
+    - name: Notify success
+      debug:
+        msg: "Cloudflare DDNS deployed successfully"

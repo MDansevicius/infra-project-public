@@ -1,0 +1,31 @@
+- name: Update all Docker stacks (compat with docker-compose v1)
+  hosts: all
+  become: yes
+
+  vars:
+    docker_projects:
+      - /opt/services/traefik
+      - /opt/services/monitoring-stack
+      - /opt/services/qbittorrent
+      - /opt/services/cloudflare-ddns
+
+  tasks:
+
+    - name: Stop and remove old containers for {{ item }}
+      shell: |
+        cd {{ item }}
+        docker-compose down --remove-orphans
+      loop: "{{ docker_projects }}"
+      ignore_errors: yes   # in case stack is not running
+
+    - name: Pull latest images for {{ item }}
+      shell: |
+        cd {{ item }}
+        docker-compose pull
+      loop: "{{ docker_projects }}"
+
+    - name: Recreate containers fresh for {{ item }}
+      shell: |
+        cd {{ item }}
+        docker-compose up -d
+      loop: "{{ docker_projects }}"

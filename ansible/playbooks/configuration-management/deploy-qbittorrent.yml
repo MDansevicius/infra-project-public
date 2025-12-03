@@ -1,0 +1,44 @@
+- name: Deploy qBittorrent with WireGuard VPN
+  hosts: all
+  become: yes
+  vars:
+    stack_name: qbittorrent
+    docker_dir: /opt/services/qbittorrent
+
+  tasks:
+    - name: Ensure directories exist
+      file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop:
+        - "{{ docker_dir }}"
+        - "{{ docker_dir }}/config"
+        - "{{ docker_dir }}/config/gluetun"
+
+    - name: Stop existing qBittorrent containers
+      shell: docker-compose down
+      args:
+        chdir: "{{ docker_dir }}"
+      ignore_errors: yes
+
+    - name: Copy docker-compose.yml
+      copy:
+        src: "{{ playbook_dir }}/../../../docker/{{ stack_name }}/docker-compose.yml"
+        dest: "{{ docker_dir }}/docker-compose.yml"
+
+    - name: Copy .env (WireGuard VPN configuration)
+      copy:
+        src: "{{ playbook_dir }}/../../../docker/{{ stack_name }}/.env"
+        dest: "{{ docker_dir }}/.env"
+        mode: "0600"
+      ignore_errors: yes   # Optional if you want AWX to set env vars instead
+
+    - name: Deploy qBittorrent container with WireGuard
+      shell: docker-compose up -d
+      args:
+        chdir: "{{ docker_dir }}"
+
+    - name: Notify success
+      debug:
+        msg: "qBittorrent with Gluetun VPN deployed successfully."

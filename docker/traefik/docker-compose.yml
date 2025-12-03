@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+  traefik:
+    image: traefik:latest
+    container_name: traefik
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+
+    command:
+      - "--configFile=/traefik/traefik.yml"
+
+    volumes:
+      - "./traefik.yml:/traefik/traefik.yml:ro"
+      - "./dynamic.yml:/traefik/dynamic.yml:ro"
+      - "./letsencrypt:/letsencrypt"
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+
+    environment:
+      - CLOUDFLARE_DNS_API_TOKEN=${CLOUDFLARE_DNS_API_TOKEN}
+
+    networks:
+      - traefik
+
+networks:
+  traefik:
+    external: true
